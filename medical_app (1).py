@@ -103,16 +103,26 @@ for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.write(msg["content"])
 
-if st.session_state.qa_chain:
-    user_input = st.chat_input("Ask about your report...")
-    if user_input:
-        st.session_state.messages.append({"role": "user", "content": user_input})
-        with st.chat_message("user"):
-            st.write(user_input)
-        with st.chat_message("assistant"):
-            with st.spinner("Thinking..."):
+ready = st.session_state.qa_chain is not None
+
+if not ready:
+    st.info("📄 Step 1: upload your PDF in the sidebar. Step 2: click **Analyse Report**. "
+            "The chat box unlocks once the report is processed.")
+
+user_input = st.chat_input(
+    "Ask about your report..." if ready else "Analyse a report first to enable chat",
+    disabled=not ready,
+)
+
+if ready and user_input:
+    st.session_state.messages.append({"role": "user", "content": user_input})
+    with st.chat_message("user"):
+        st.write(user_input)
+    with st.chat_message("assistant"):
+        with st.spinner("Thinking..."):
+            try:
                 answer = st.session_state.qa_chain.invoke(user_input)
-            st.write(answer)
-        st.session_state.messages.append({"role": "assistant", "content": answer})
-else:
-    st.info("📄 Upload your PDF and click **Analyse Report** to start.")
+            except Exception as e:
+                answer = f"⚠️ Something went wrong while contacting the model: {type(e).__name__}"
+        st.write(answer)
+    st.session_state.messages.append({"role": "assistant", "content": answer})
