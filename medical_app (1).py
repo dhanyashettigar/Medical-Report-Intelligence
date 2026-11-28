@@ -3,7 +3,7 @@ import os
 import tempfile
 
 st.set_page_config(page_title="MedReport AI", page_icon="ᾧa", layout="wide")
-st.title("ᾧa Medical Report Intelligence Assistant")
+st.title(" Medical Report Intelligence Assistant")
 st.divider()
 
 with st.sidebar:
