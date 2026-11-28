@@ -38,10 +38,8 @@ groq_key = get_groq_key()
 
 with st.sidebar:
     st.header("⚙️ Setup")
-    if groq_key:
-        st.success("🔑 Groq API key loaded")
-    else:
-        groq_key = st.text_input("Groq API Key", type="password", placeholder="gsk_...")
+    if not groq_key:
+        st.error("GROQ_API_KEY is not configured. Add it in Streamlit secrets and reboot the app.")
     uploaded_file = st.file_uploader("Upload Medical Report (PDF)", type=["pdf"])
     process_btn = st.button("🔍 Analyse Report", use_container_width=True)
     st.warning("⚠️ For informational purposes only. Always consult a doctor.")
@@ -53,7 +51,7 @@ if "qa_chain" not in st.session_state:
 
 if process_btn:
     if not groq_key or not uploaded_file:
-        st.sidebar.error("Please provide a PDF (and an API key if none is configured).")
+        st.sidebar.error("Please upload a PDF and make sure GROQ_API_KEY is configured.")
     else:
         with st.spinner("Reading report..."):
             from langchain_community.document_loaders import PyPDFLoader
