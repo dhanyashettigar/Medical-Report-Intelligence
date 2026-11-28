@@ -17,6 +17,17 @@ def get_groq_key():
     return os.getenv("GROQ_API_KEY")
 
 
+def get_model_name():
+    """Model ID is configurable so future Groq deprecations don't need a code change."""
+    default = "openai/gpt-oss-120b"
+    try:
+        if "GROQ_MODEL" in st.secrets:
+            return st.secrets["GROQ_MODEL"]
+    except Exception:
+        pass
+    return os.getenv("GROQ_MODEL", default)
+
+
 @st.cache_resource(show_spinner=False)
 def load_embeddings():
     from langchain_community.embeddings import HuggingFaceEmbeddings
@@ -66,7 +77,7 @@ if process_btn:
             retriever = vectorstore.as_retriever(search_kwargs={"k": 6})
 
             llm = ChatOpenAI(
-                model="llama-3.3-70b-versatile",
+                model=get_model_name(),
                 api_key=groq_key,
                 base_url="https://api.groq.com/openai/v1",
             )
